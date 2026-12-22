@@ -79,7 +79,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}/${{ inputs.image }}
           tags: |
-            type=raw,value=${{ inputs.tag }}
+            type=raw,value=${{ steps.semver.outputs.tag }}
             type=raw,value=latest,enable=${{ inputs.latest }}
 
       - name: Build and push Docker image
