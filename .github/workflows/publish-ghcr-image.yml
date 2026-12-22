@@ -26,6 +26,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Validate and normalize SemVer tag
+        id: semver
+        env:
+          RAW_TAG: ${{ inputs.tag }}
+        run: |
+          SEMVER_REGEX='^v?(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(\.(0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(\+([0-9a-zA-Z-]+(\.[0-9a-zA-Z-]+)*))?$'
+
+          if [[ ! "$RAW_TAG" =~ $SEMVER_REGEX ]]; then
+            echo "Error: '$RAW_TAG' is not a valid SemVer string (expected e.g. 1.0.0 or v1.0.0)."
+            exit 1
+          fi
+
+          # Strip leading 'v' if present
+          CLEAN_TAG="${RAW_TAG#v}"
+          echo "Normalized tag: $CLEAN_TAG"
+          echo "tag=$CLEAN_TAG" >> $GITHUB_OUTPUT
+    
       - name: Checkout repository
         uses: actions/checkout@v7
 
@@ -47,7 +64,7 @@ jobs:
         env:
           REPO_LOWER: ${{ github.repository }}
           IMAGE_NAME: ${{ inputs.image }}
-          TAG_NAME: ${{ inputs.tag }}
+          TAG_NAME: ${{ steps.semver.outputs.tag }}
         run: |
           FULL_IMAGE="ghcr.io/${REPO_LOWER,,}/${IMAGE_NAME,,}:${TAG_NAME}"
           
