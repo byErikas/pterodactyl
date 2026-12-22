@@ -1,0 +1,55 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-12-22T23:08:14+02:00",
+    "name": "SPT",
+    "author": "erikasbystautas1@gmail.com",
+    "description": "Vanilla SPT backend server.",
+    "features": [],
+    "tags": [
+        "SPT"
+    ],
+    "docker_images": {
+        "ghcr.io\/byerikas\/pterodactyl\/spt:1.0.0": "ghcr.io\/byerikas\/pterodactyl\/spt:1.0.0"
+    },
+    "file_denylist": [],
+    "startup": "env -C .\/SPT_Runtime .\/SPT.Server.Linux",
+    "config": {
+        "files": "{\n  \"SPT_Runtime\/SPT_Data\/configs\/http.json\": {\n    \"parser\": \"json\",\n    \"find\": {\n      \"ip\": \"0.0.0.0\",\n      \"port\": \"{{server.build.default.port}}\",\n      \"backendIp\": \"{{server.build.default.ip}}\",\n      \"backendPort\": \"{{server.build.default.port}}\"\n    }\n  }\n}",
+        "startup": "{\n  \"done\": \"Server has started\"\n}",
+        "logs": "{}",
+        "stop": "^C"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!\/bin\/bash\n# SPT Installation Script\n#\n# Server Files: \/mnt\/server\napt update\napt install -y 7zip wget\nmkdir -p \/mnt\/server\ncd \/mnt\/server\n\n# Download SPT release, unzip it.\nwget \"$SPT_REPO\"\/\"$SPT_VERSION\".7z\n7z x -aoa \"$SPT_VERSION\".7z\n\n# Delete unused archive\nrm \"$SPT_VERSION\".7z\n\n# Allow execute on SPT server binary\nchmod +x .\/SPT_Runtime\/SPT.Server.Linux\n\necho -e \"Install Complete\"",
+            "container": "debian:13",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "SPT Repository",
+            "description": "Domain to download SPT releases from.",
+            "env_variable": "SPT_REPO",
+            "default_value": "https:\/\/mirror.sp-tushonka.com\/builds",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|url",
+            "field_type": "text"
+        },
+        {
+            "name": "SPT Version",
+            "description": "SPT version to download.",
+            "env_variable": "SPT_VERSION",
+            "default_value": "SPT-4.1.7-40743-2ef1a5a",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string",
+            "field_type": "text"
+        }
+    ]
+}
